@@ -21,6 +21,7 @@ on:
           - nginx
           - oracle
           - postgres
+          - redis
           - rustfs
           - siyuan
 
