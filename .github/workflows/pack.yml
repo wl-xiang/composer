@@ -17,6 +17,7 @@ on:
         options:
           - gitea
           - mysql
+          - nginx
           - oracle
           - rustfs
           - siyuan
