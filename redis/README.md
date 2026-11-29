@@ -20,7 +20,8 @@
 | 文件 | 说明 |
 | --- | --- |
 | `docker-compose.yml` | 编排文件,含账号、端口、数据目录等默认值与环境变量注入 |
-| `Dockerfile` | 预置镜像,内嵌 `redis.conf` 与启动脚本(启动时按环境变量生成 ACL) |
+| `Dockerfile` | 预置镜像,内嵌启动脚本(启动时按环境变量生成 ACL) |
+| `redis.conf` | Redis 配置,只读映射到容器 `/usr/local/etc/redis/redis.conf`,修改后 `restart` 生效 |
 | `.env.example` | 环境变量模板,复制为 `.env` 后使用 |
 | `README.md` | 本文件 |
 
@@ -99,6 +100,8 @@ redis://root:root%401234@localhost:6379/0
 
 - **ACL 用户**:容器每次启动都会根据 `REDIS_ROOT_PASSWORD` / `REDIS_DEV_PASSWORD` 重新生成 ACL
   文件,因此修改 `.env` 后 `docker compose up -d` 重启即可生效(无需清空数据);
+- **配置文件**:`redis.conf` 以只读方式映射到容器,修改后执行 `docker compose restart` 即可生效,
+  无需重新 `build`;由于是只读挂载,容器内 `CONFIG REWRITE` 会失败(请直接改宿主机文件);
 - **样例数据**:由一次性 `redis-seed` 服务在 `redis` 健康后写入,已存在则跳过;
   `redis-seed` 正常退出(exit 0)属预期行为,`docker compose ps -a` 可看到;
 - 默认用户 `default` 已禁用,所有连接都必须携带用户名和密码;
@@ -154,6 +157,7 @@ docker compose up -d
 | 业务用户报 `NOPERM` | `dev` 只能访问 `devdb:*` 键,请给键加 `devdb:` 前缀,或改用 `root` |
 | URI 连接失败 | 密码中的 `@` 需转义为 `%40`(如 `dev%401234`) |
 | 改了 `.env` 密码但没生效 | ACL 在容器启动时生成,需 `docker compose up -d` 重建/重启容器 |
+| 改了 `redis.conf` 但没生效 | 配置为只读映射,修改宿主机 `redis.conf` 后需 `docker compose restart`;`CONFIG REWRITE` 会因只读失败 |
 | `redis-seed` 显示 exited | 正常:初始化完成后一次性退出(exit 0);若失败请看 `docker compose logs redis-seed` |
 | 数据目录权限错误 / 无法写入 | 容器内用户为 `redis`(uid 999),可执行 `sudo chown -R 999:999 volumes/data` 后重启 |
 | 端口冲突 | 修改 `.env` 中 `REDIS_PORT`(例如 `6380`)后 `docker compose up -d` |

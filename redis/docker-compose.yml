@@ -27,6 +27,8 @@ services:
     volumes:
       # 本地目录映射,统一放在服务目录的 ./volumes/ 下
       - ${REDIS_DATA_DIR:-./volumes/data}:/data
+      # 配置文件只读映射:修改 redis.conf 后 restart 生效,无需重新 build
+      - ${REDIS_CONF_FILE:-./redis.conf}:/usr/local/etc/redis/redis.conf:ro
       # 时区文件只读挂载(系统文件,不属于数据卷);
       # macOS/Windows 宿主机没有 /etc/timezone 时,请注释掉下面两行。
       - /etc/localtime:/etc/localtime:ro

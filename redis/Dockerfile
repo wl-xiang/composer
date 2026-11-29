@@ -1,6 +1,9 @@
 # syntax=docker/dockerfile:1
-# Redis 8.12 预置镜像:在官方镜像基础上内嵌基础配置与启动脚本。
+# Redis 8.12 预置镜像:在官方镜像基础上内嵌 ACL 启动脚本。
 # 基础镜像 redis:8.12 为多架构镜像(linux/amd64 + linux/arm64),构建时自动匹配宿主机架构。
+# 配置文件来源:
+#   - redis.conf:由宿主机 ./redis.conf 只读映射到 /usr/local/etc/redis/redis.conf(见 docker-compose.yml)
+#   - ACL:容器每次启动时按环境变量生成 /usr/local/etc/redis/users.acl
 # 预置(容器每次启动时按环境变量生成 ACL):
 #   - 管理员用户 root(默认密码 root@1234,全部权限)
 #   - 业务用户 dev(默认密码 dev@1234,仅 devdb:* 键空间)
@@ -8,16 +11,6 @@
 FROM redis:8.12
 
 ENV TZ=Asia/Shanghai
-
-# 基础配置:开启 AOF 持久化、加载 ACL 文件
-COPY --chmod=644 <<'EOF' /usr/local/etc/redis/redis.conf
-bind 0.0.0.0
-protected-mode no
-port 6379
-dir /data
-appendonly yes
-aclfile /usr/local/etc/redis/users.acl
-EOF
 
 # 启动脚本:按环境变量生成 ACL(每次启动生效,支持通过 .env 修改密码)
 COPY --chmod=755 <<'EOF' /usr/local/bin/redis-preset-entrypoint.sh
