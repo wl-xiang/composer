@@ -16,6 +16,7 @@
 | MySQL 9.7 | [`mysql/`](mysql/) | `mysql` | `3306` | 管理员 `root` / `root@1234`;业务用户 `dev` / `dev@1234` | 预置数据库 `devdb` 与样例表 `t_dev_example`,开箱即用 |
 | MongoDB 9.0 | [`mongodb/`](mongodb/) | `mongodb` | `27017` | 管理员 `root` / `root@1234`;业务用户 `dev` / `dev@1234` | 预置数据库 `devdb` 与样例集合 `t_dev_example` |
 | PostgreSQL 19 | [`postgres/`](postgres/) | `postgres` | `5432` | 管理员 `postgres` / `root@1234`;业务用户 `dev` / `dev@1234` | 预置数据库 `devdb` 与样例表 `t_dev_example` |
+| Redis 8.12 | [`redis/`](redis/) | `redis` | `6379` | 管理员 `root` / `root@1234`;业务用户 `dev` / `dev@1234` | 预置 `devdb:*` 键空间与样例 Hash `t_dev_example`;default 用户禁用 |
 | RustFS 对象存储 | [`rustfs/`](rustfs/) | `rustfs` | `9000`(S3 API)/`9001`(Console) | `rustfsadmin` / `rustfsadmin`(务必修改) | [RustFS 官方仓库](https://github.com/rustfs/rustfs) |
 | SiYuan 思源笔记 | [`siyuan/`](siyuan/) | `siyuan` | `6806`(Web) | 无默认账号,登录使用访问授权码(`.env` 中设置) | [SiYuan 官方仓库](https://github.com/siyuan-note/siyuan) |
 
@@ -70,6 +71,13 @@
 │   ├── .env.example
 │   └── volumes/                 # 运行时数据(自动生成,不入库)
 │       └── data/                # → 容器 /var/lib/postgresql(PGDATA 为 /var/lib/postgresql/19/docker)
+├── redis/                       # 服务:Redis 8.12 预置镜像(预置 ACL 用户、devdb:* 键空间与样例数据)
+│   ├── README.md
+│   ├── docker-compose.yml
+│   ├── Dockerfile               # 预置镜像,内嵌 redis.conf 与 ACL 启动脚本
+│   ├── .env.example
+│   └── volumes/                 # 运行时数据(自动生成,不入库)
+│       └── data/                # → 容器 /data(AOF/RDB)
 ├── rustfs/                      # 服务:RustFS 对象存储(S3 兼容)
 │   ├── README.md
 │   ├── docker-compose.yml

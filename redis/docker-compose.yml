@@ -1,0 +1,70 @@
+# Redis 8.12 预置镜像部署
+#
+# 预置账号(容器启动时由 ACL 生成,详见 README.md):
+#   系统管理员:root / ${REDIS_ROOT_PASSWORD:-root@1234}(全部权限、全部键)
+#   业务用户:  dev  / ${REDIS_DEV_PASSWORD:-dev@1234}(仅 devdb:* 键空间)
+#   默认用户 default 已禁用
+# 预置数据:Hash 键 devdb:t_dev_example(由一次性 redis-seed 服务写入 1 条记录)
+#
+# 使用前请复制 .env.example 为 .env 并按需修改(尤其是 root 密码)。
+name: redis
+
+services:
+  redis:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${REDIS_IMAGE:-redis-dev}
+    container_name: ${REDIS_CONTAINER_NAME:-redis}
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      # 预置 ACL 用户密码(启动时生成,修改后重启容器即可生效)
+      REDIS_ROOT_PASSWORD: ${REDIS_ROOT_PASSWORD:-root@1234}
+      REDIS_DEV_PASSWORD: ${REDIS_DEV_PASSWORD:-dev@1234}
+    volumes:
+      # 本地目录映射,统一放在服务目录的 ./volumes/ 下
+      - ${REDIS_DATA_DIR:-./volumes/data}:/data
+      # 配置文件只读映射:修改 redis.conf 后 restart 生效,无需重新 build
+      - ${REDIS_CONF_FILE:-./redis.conf}:/usr/local/etc/redis/redis.conf:ro
+      # 时区文件只读挂载(系统文件,不属于数据卷);
+      # macOS/Windows 宿主机没有 /etc/timezone 时,请注释掉下面两行。
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+    healthcheck:
+      test:
+        ["CMD-SHELL", "redis-cli -h 127.0.0.1 -p 6379 --user root --pass \"$$REDIS_ROOT_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  # 一次性初始化服务:写入样例数据(已存在则跳过),类似 MySQL 的初始化脚本
+  redis-seed:
+    image: ${REDIS_IMAGE:-redis-dev}
+    depends_on:
+      redis:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        exists=$$(redis-cli -h redis -p 6379 --user root --pass "$$REDIS_ROOT_PASSWORD" --no-auth-warning EXISTS devdb:t_dev_example)
+        if [ "$$exists" = "0" ]; then
+          redis-cli -h redis -p 6379 --user root --pass "$$REDIS_ROOT_PASSWORD" --no-auth-warning \
+            HSET devdb:t_dev_example id 1 name sample remark "seeded by init script" created_at "$$(date -u +%Y-%m-%dT%H:%M:%SZ)" >/dev/null
+          echo "seed: devdb:t_dev_example created"
+        else
+          echo "seed: devdb:t_dev_example exists, skip"
+        fi
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      REDIS_ROOT_PASSWORD: ${REDIS_ROOT_PASSWORD:-root@1234}
+    restart: "no"
