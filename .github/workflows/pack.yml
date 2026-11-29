@@ -18,6 +18,7 @@ on:
           - gitea
           - mysql
           - oracle
+          - redis
           - rustfs
           - siyuan
 
