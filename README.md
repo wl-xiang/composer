@@ -13,6 +13,7 @@
 | --- | --- | --- | --- | --- | --- |
 | Gitea + PostgreSQL | [`gitea/`](gitea/) | `gitea` | `44180`(Web)/`222`(SSH) | 首次访问走安装向导 | [Gitea 官方文档](https://docs.gitea.com/installation/install-with-docker/) |
 | Oracle 11g / 19c / 23ai | [`oracle/`](oracle/) | `oracle` | `1522`(11g)/`1523`(19c)/`1521`(23ai) | `dev` / `dev@1234`(管理员 `system`) | 预置用户/表空间/样例表;11g 仅 amd64,19c 仅 arm64,23ai 不限架构 |
+| MySQL 9.7 | [`mysql/`](mysql/) | `mysql` | `3306` | 管理员 `root` / `Root@1234`;业务用户 `dev` / `dev@1234` | 预置数据库 `DevDB` 与样例表 `t_dev_example`,开箱即用 |
 | RustFS 对象存储 | [`rustfs/`](rustfs/) | `rustfs` | `9000`(S3 API)/`9001`(Console) | `rustfsadmin` / `rustfsadmin`(务必修改) | [RustFS 官方仓库](https://github.com/rustfs/rustfs) |
 | SiYuan 思源笔记 | [`siyuan/`](siyuan/) | `siyuan` | `6806`(Web) | 无默认账号,登录使用访问授权码(`.env` 中设置) | [SiYuan 官方仓库](https://github.com/siyuan-note/siyuan) |
 
@@ -34,6 +35,13 @@
 │   └── volumes/                 # 运行时数据(自动生成,不入库)
 │       ├── gitea/               # → 容器 /data
 │       └── postgres/            # → 容器 /var/lib/postgresql
+├── mysql/                       # 服务:MySQL 9.7 预置镜像(预置管理员/业务用户、DevDB 与样例表)
+│   ├── README.md
+│   ├── docker-compose.yml
+│   ├── Dockerfile               # 预置镜像,内嵌初始化 SQL
+│   ├── .env.example
+│   └── volumes/                 # 运行时数据(自动生成,不入库)
+│       └── data/                # → 容器 /var/lib/mysql
 ├── oracle/                      # 服务:Oracle 11g / 19c / 23ai 三套等价部署,选一套启动
 │   ├── README.md
 │   ├── docker-compose.11g-amd64.yml  # Oracle 11g XE(仅 amd64,含 seed 服务)

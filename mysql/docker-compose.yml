@@ -1,0 +1,43 @@
+# MySQL 9.7 预置镜像部署
+#
+# 预置账号(首次初始化时写入,详见 README.md):
+#   系统管理员:root / ${MYSQL_ROOT_PASSWORD:-Root@1234}(允许从任意主机登录)
+#   业务用户:  dev  / dev@1234(仅对 DevDB 拥有全部权限)
+# 预置数据库:DevDB(utf8mb4);样例表:DevDB.t_dev_example(含 1 条样例记录)
+#
+# 使用前请复制 .env.example 为 .env 并按需修改(尤其是 root 密码)。
+name: mysql
+
+services:
+  mysql:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${MYSQL_IMAGE:-mysql-preset:9.7}
+    container_name: ${MYSQL_CONTAINER_NAME:-mysql}
+    restart: unless-stopped
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      # 系统管理员 root 密码;MYSQL_ROOT_HOST=% 允许 root 从任意主机连接
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-Root@1234}
+      MYSQL_ROOT_HOST: "%"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      # 本地目录映射,统一放在服务目录的 ./volumes/ 下
+      - ${MYSQL_DATA_DIR:-./volumes/data}:/var/lib/mysql
+    healthcheck:
+      test:
+        ["CMD-SHELL", "mysql -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
