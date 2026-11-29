@@ -13,7 +13,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: ${MYSQL_IMAGE:-mysql-preset:9.7}
+    image: ${MYSQL_IMAGE:-mysql-dev}
     container_name: ${MYSQL_CONTAINER_NAME:-mysql}
     restart: unless-stopped
     ports:
