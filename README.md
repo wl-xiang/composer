@@ -17,6 +17,7 @@
 | MongoDB 9.0 | [`mongodb/`](mongodb/) | `mongodb` | `27017` | 管理员 `root` / `root@1234`;业务用户 `dev` / `dev@1234` | 预置数据库 `devdb` 与样例集合 `t_dev_example` |
 | PostgreSQL 19 | [`postgres/`](postgres/) | `postgres` | `5432` | 管理员 `postgres` / `root@1234`;业务用户 `dev` / `dev@1234` | 预置数据库 `devdb` 与样例表 `t_dev_example` |
 | Redis 8.12 | [`redis/`](redis/) | `redis` | `6379` | 管理员 `root` / `root@1234`;业务用户 `dev` / `dev@1234` | 预置 `devdb:*` 键空间与样例 Hash `t_dev_example`;default 用户禁用 |
+| NGINX 1.30 | [`nginx/`](nginx/) | `nginx` | `80` | 无(静态站点) | 预置默认站点、`/healthz` 与样例首页;配置/站点均宿主机映射 |
 | RustFS 对象存储 | [`rustfs/`](rustfs/) | `rustfs` | `9000`(S3 API)/`9001`(Console) | `rustfsadmin` / `rustfsadmin`(务必修改) | [RustFS 官方仓库](https://github.com/rustfs/rustfs) |
 | SiYuan 思源笔记 | [`siyuan/`](siyuan/) | `siyuan` | `6806`(Web) | 无默认账号,登录使用访问授权码(`.env` 中设置) | [SiYuan 官方仓库](https://github.com/siyuan-note/siyuan) |
 
@@ -52,6 +53,14 @@
 │   ├── .env.example
 │   └── volumes/                 # 运行时数据(自动生成,不入库)
 │       └── data/                # → 容器 /var/lib/mysql
+├── nginx/                       # 服务:NGINX 1.30 预置镜像(默认站点、/healthz 与样例首页)
+│   ├── README.md
+│   ├── docker-compose.yml
+│   ├── Dockerfile               # 基于官方镜像,配置/站点由宿主机映射
+│   ├── nginx.conf               # 主配置(只读映射)
+│   ├── conf.d/                  # 站点配置(只读映射)
+│   ├── html/                    # 站点静态文件(只读映射)
+│   └── .env.example
 ├── oracle/                      # 服务:Oracle 11g / 19c / 23ai 三套等价部署,选一套启动
 │   ├── README.md
 │   ├── docker-compose.11g-amd64.yml  # Oracle 11g XE(仅 amd64,含 seed 服务)

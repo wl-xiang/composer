@@ -18,6 +18,7 @@ on:
           - gitea
           - mongodb
           - mysql
+          - nginx
           - oracle
           - postgres
           - redis
