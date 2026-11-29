@@ -7,6 +7,7 @@
 | --- | --- |
 | 数据库版本 | MySQL 9.7 |
 | 基础镜像 | [`mysql:9.7`](https://hub.docker.com/_/mysql)(官方镜像,GPLv2) |
+| 支持架构 | `linux/amd64`、`linux/arm64`(多架构镜像,构建时自动匹配) |
 | 容器名 | `mysql` |
 | 默认端口 | `3306` |
 | 字符集 / 排序规则 | `utf8mb4` / `utf8mb4_0900_ai_ci` |

@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
 # MySQL 9.7 预置镜像:在官方镜像基础上内嵌初始化 SQL。
+# 基础镜像 mysql:9.7 为多架构镜像(linux/amd64 + linux/arm64),构建时自动匹配宿主机架构。
 # 初始化脚本仅在数据目录为空(首次初始化)时执行一次,预置:
 #   - 业务用户 dev(密码 dev@1234)
 #   - 数据库 DevDB(utf8mb4)
