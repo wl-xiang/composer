@@ -1,0 +1,46 @@
+# MongoDB 9.0 预置镜像部署
+#
+# 预置账号(首次初始化时写入,详见 README.md):
+#   系统管理员:root / ${MONGO_ROOT_PASSWORD:-root@1234}(admin 库)
+#   业务用户:  dev  / dev@1234(仅对 devdb 拥有 readWrite 权限)
+# 预置数据库:devdb;样例集合:devdb.t_dev_example(含 1 条样例记录)
+#
+# 使用前请复制 .env.example 为 .env 并按需修改(尤其是 root 密码)。
+name: mongodb
+
+services:
+  mongodb:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${MONGO_IMAGE:-mongodb-dev}
+    container_name: ${MONGO_CONTAINER_NAME:-mongodb}
+    restart: unless-stopped
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      # 系统管理员 root(创建在 admin 库)
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-root@1234}
+      # 初始化脚本默认使用的库(脚本内亦显式 getSiblingDB,不依赖此项)
+      MONGO_INITDB_DATABASE: devdb
+    volumes:
+      # 本地目录映射,统一放在服务目录的 ./volumes/ 下
+      - ${MONGO_DATA_DIR:-./volumes/data}:/data/db
+      # 时区文件只读挂载(系统文件,不属于数据卷);
+      # macOS/Windows 宿主机没有 /etc/timezone 时,请注释掉下面两行。
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+    healthcheck:
+      test:
+        ["CMD-SHELL", "mongosh --quiet --host 127.0.0.1 -u root -p \"$$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin --eval 'db.adminCommand({ ping: 1 })' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
