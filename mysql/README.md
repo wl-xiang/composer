@@ -34,15 +34,15 @@
 
 | 类型 | 名称 | 账号 / 密码 | 权限 / 说明 |
 | --- | --- | --- | --- |
-| 系统管理员 | `root` | `root` / `Root@1234`(可用 `.env` 中 `MYSQL_ROOT_PASSWORD` 修改) | 全部权限;允许从任意主机登录(`root@'%'`) |
-| 业务用户 | `dev` | `dev` / `dev@1234` | 仅对 `DevDB` 拥有全部权限;允许从任意主机登录(`dev@'%'`) |
-| 数据库 | `DevDB` | — | `utf8mb4` / `utf8mb4_0900_ai_ci` |
-| 样例表 | `DevDB.t_dev_example` | — | 字段 `id`/`name`/`remark`/`created_at`,含 1 条样例记录 |
+| 系统管理员 | `root` | `root` / `root@1234`(可用 `.env` 中 `MYSQL_ROOT_PASSWORD` 修改) | 全部权限;允许从任意主机登录(`root@'%'`) |
+| 业务用户 | `dev` | `dev` / `dev@1234` | 仅对 `devdb` 拥有全部权限;允许从任意主机登录(`dev@'%'`) |
+| 数据库 | `devdb` | — | `utf8mb4` / `utf8mb4_0900_ai_ci` |
+| 样例表 | `devdb.t_dev_example` | — | 字段 `id`/`name`/`remark`/`created_at`,含 1 条样例记录 |
 
 样例记录:`id=1, name='sample', remark='seeded by init script'`。
 
 > 上述默认密码仅用于本地开发/测试,**请在生产或对外暴露前修改**;
-> `dev` 账号只有 `DevDB` 的权限,遵循最小权限原则。
+> `dev` 账号只有 `devdb` 的权限,遵循最小权限原则。
 
 ## 快速开始
 
@@ -68,14 +68,14 @@ docker compose logs -f mysql
 | 参数 | 值 |
 | --- | --- |
 | 主机 / 端口 | `localhost:3306` |
-| 数据库 | `DevDB` |
+| 数据库 | `devdb` |
 | 业务用户 | `dev` / `dev@1234` |
-| 管理员 | `root` / `Root@1234`(或 `.env` 中的 `MYSQL_ROOT_PASSWORD`) |
+| 管理员 | `root` / `root@1234`(或 `.env` 中的 `MYSQL_ROOT_PASSWORD`) |
 
 容器内验证(用业务用户登录并查询样例表):
 
 ```bash
-docker exec -it mysql mysql -udev -p'dev@1234' DevDB \
+docker exec -it mysql mysql -udev -p'dev@1234' devdb \
   -e "SELECT * FROM t_dev_example;"
 
 # 输出示例
@@ -89,14 +89,14 @@ docker exec -it mysql mysql -udev -p'dev@1234' DevDB \
 宿主机已安装 mysql 客户端时(注意 `-p` 与密码之间不要有空格):
 
 ```bash
-mysql -h 127.0.0.1 -P 3306 -udev -p'dev@1234' DevDB
-mysql -h 127.0.0.1 -P 3306 -uroot -p'Root@1234' -e "SHOW DATABASES;"
+mysql -h 127.0.0.1 -P 3306 -udev -p'dev@1234' devdb
+mysql -h 127.0.0.1 -P 3306 -uroot -p'root@1234' -e "SHOW DATABASES;"
 ```
 
 JDBC 连接串示例:
 
 ```
-jdbc:mysql://localhost:3306/DevDB?characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+jdbc:mysql://localhost:3306/devdb?characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
 ```
 
 > MySQL 9.x 默认认证插件为 `caching_sha2_password`。使用较旧的客户端或驱动时,请在连接串中
@@ -111,7 +111,7 @@ Navicat 等图形化工具使用 MySQL 驱动即可,连接密码填写上面表�
 - 之后重启、`docker compose down` 后再 `up` 都不会重复执行,已有数据保持不变;
 - 修改 `MYSQL_ROOT_PASSWORD` 只对**首次初始化**生效,已有数据下改 `.env` 不会改密码
   (如需改密码见下方「常见问题」);
-- `dev` 用户的密码与 `DevDB`、样例表均由初始化 SQL 固定创建,如需调整请改 `Dockerfile` 后重建并重置数据。
+- `dev` 用户的密码与 `devdb`、样例表均由初始化 SQL 固定创建,如需调整请改 `Dockerfile` 后重建并重置数据。
 
 完全重置(会清空数据,重新初始化):
 
@@ -136,7 +136,7 @@ docker compose up -d --build # 重建并启动
 
 ```bash
 docker exec -it mysql bash
-docker exec -it mysql mysql -uroot -p'Root@1234'
+docker exec -it mysql mysql -uroot -p'root@1234'
 ```
 
 ## 数据备份与恢复
@@ -148,9 +148,9 @@ docker exec -it mysql mysql -uroot -p'Root@1234'
 docker exec mysql sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" \
   --all-databases --single-transaction --routines --triggers' > backup.sql
 
-# 备份 DevDB
+# 备份 devdb
 docker exec mysql sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" \
-  --single-transaction --routines --triggers DevDB' > devdb.sql
+  --single-transaction --routines --triggers devdb' > devdb.sql
 
 # 恢复
 docker exec -i mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD"' < backup.sql

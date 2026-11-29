@@ -3,8 +3,8 @@
 # 基础镜像 mysql:9.7 为多架构镜像(linux/amd64 + linux/arm64),构建时自动匹配宿主机架构。
 # 初始化脚本仅在数据目录为空(首次初始化)时执行一次,预置:
 #   - 业务用户 dev(密码 dev@1234)
-#   - 数据库 DevDB(utf8mb4)
-#   - 样例表 DevDB.t_dev_example(含一条样例记录)
+#   - 数据库 devdb(utf8mb4)
+#   - 样例表 devdb.t_dev_example(含一条样例记录)
 FROM mysql:9.7
 
 ENV TZ=Asia/Shanghai
@@ -14,17 +14,17 @@ COPY --chmod=644 <<'EOF' /docker-entrypoint-initdb.d/01-preset.sql
 SET NAMES utf8mb4;
 
 -- 数据库
-CREATE DATABASE IF NOT EXISTS DevDB
+CREATE DATABASE IF NOT EXISTS devdb
   DEFAULT CHARACTER SET utf8mb4
   DEFAULT COLLATE utf8mb4_0900_ai_ci;
 
--- 业务用户:dev / dev@1234,仅授予 DevDB 的权限
+-- 业务用户:dev / dev@1234,仅授予 devdb 的权限
 CREATE USER IF NOT EXISTS 'dev'@'%' IDENTIFIED BY 'dev@1234';
 ALTER USER 'dev'@'%' IDENTIFIED BY 'dev@1234';
-GRANT ALL PRIVILEGES ON DevDB.* TO 'dev'@'%';
+GRANT ALL PRIVILEGES ON devdb.* TO 'dev'@'%';
 FLUSH PRIVILEGES;
 
-USE DevDB;
+USE devdb;
 
 -- 样例表
 CREATE TABLE IF NOT EXISTS t_dev_example (
