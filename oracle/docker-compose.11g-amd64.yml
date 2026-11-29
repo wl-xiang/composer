@@ -1,5 +1,6 @@
 # Oracle Database 11g XE 预置镜像部署(仅 amd64)。
 # 预置:用户 dev/dev@1234、表空间 TS_DEV、临时表空间 TS_DEV_TMP、样例表 DEV.T_DEV_EXAMPLE。
+# 管理员 system/SYS 密码为 oracle(11g 镜像内置,详见 README.md)。
 # 数据使用 ./volumes/ 绑定目录;首次启动由 oracle-seed 服务把镜像内预建库复制进去,
 # 预置初始化成功后会在 oradata 里写入 .preset-initialized 标记,之后每次 up/down 循环 seed 都直接跳过。
 name: oracle-11g
@@ -9,7 +10,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.11g-amd64
-    image: ${ORACLE_11G_IMAGE:-oracle-11g-preset:1.0.0}
+    image: ${ORACLE_11G_IMAGE:-oracle-11g-dev}
     entrypoint: ["/bin/bash", "-c"]
     command:
       - |
@@ -40,7 +41,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.11g-amd64
-    image: ${ORACLE_11G_IMAGE:-oracle-11g-preset:1.0.0}
+    image: ${ORACLE_11G_IMAGE:-oracle-11g-dev}
     container_name: ${ORACLE_11G_CONTAINER_NAME:-oracle-11g}
     hostname: oracle11g
     restart: unless-stopped
@@ -61,6 +62,10 @@ services:
     volumes:
       - ${ORACLE_11G_ORADATA_DIR:-./volumes/oradata}:/u01/app/oracle/oradata
       - ${ORACLE_11G_FRA_DIR:-./volumes/fra}:/u01/app/oracle/fast_recovery_area
+      # 时区文件只读挂载(系统文件,不属于数据卷);
+      # macOS/Windows 宿主机没有 /etc/timezone 时,请注释掉下面两行。
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
     healthcheck:
       test:
         - CMD-SHELL

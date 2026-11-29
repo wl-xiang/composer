@@ -3,11 +3,14 @@
 同一目录提供三套等价的 Oracle 部署，预置内容完全一致（用户 `dev`/`dev@1234`、表空间 `TS_DEV`、
 临时表空间 `TS_DEV_TMP`、样例表 `DEV.T_DEV_EXAMPLE`），按需选择一套启动：
 
-| 文件 | 数据库 | 基础镜像 | 架构 | SID / Service Name | 端口默认 |
-| --- | --- | --- | --- | --- | --- |
-| `docker-compose.11g-amd64.yml` | Oracle 11g XE 11.2 | `oracleinanutshell/oracle-xe-11g` | **仅 amd64** | `XE` / `XE` | `1522` |
-| `docker-compose.19c-arm64.yml` | Oracle 19c(社区 ARM64 构建) | `codeassertion/oracledb-arm64-standalone` | **仅 arm64** | `ORCLCDB` / `ORCLPDB1` | `1523` |
-| `docker-compose.23ai-none.yml` | Oracle Database 23ai Free | `gvenzl/oracle-free:23-slim` | **不限架构**(amd64 + arm64 原生) | `FREE` / `FREEPDB1` | `1521` |
+| 文件 | 数据库 | 基础镜像 | 预置镜像名 | 架构 | SID / Service Name | 端口默认 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `docker-compose.11g-amd64.yml` | Oracle 11g XE 11.2 | `oracleinanutshell/oracle-xe-11g` | `oracle-11g-dev` | **仅 amd64** | `XE` / `XE` | `1522` |
+| `docker-compose.19c-arm64.yml` | Oracle 19c(社区 ARM64 构建) | `codeassertion/oracledb-arm64-standalone` | `oracle-19c-arm64-dev` | **仅 arm64** | `ORCLCDB` / `ORCLPDB1` | `1523` |
+| `docker-compose.23ai-none.yml` | Oracle Database 23ai Free | `gvenzl/oracle-free:23-slim` | `oracle-23ai-dev` | **不限架构**(amd64 + arm64 原生) | `FREE` / `FREEPDB1` | `1521` |
+
+> 预置镜像默认名统一以 `-dev` 结尾,与仓库内 `mysql` / `mongodb` / `postgres` 服务保持一致;
+> 可用 `.env` 中 `ORACLE_11G_IMAGE` / `ORACLE_19C_IMAGE` / `ORACLE_23AI_IMAGE` 覆盖。
 
 > 后缀约定:`-amd64`/`-arm64` 表示仅该架构可用;`-none` 表示镜像本身多架构、不限定。
 >
@@ -66,7 +69,7 @@ docker logs -f oracle-23ai        # 或 oracle-11g / oracle-19c-arm64
 | SID | `XE` | `ORCLCDB` | `FREE` |
 | Service Name | `XE` | `ORCLPDB1` | `FREEPDB1` |
 | 业务用户 | `dev` / `dev@1234` | `dev` / `dev@1234` | `dev` / `dev@1234` |
-| 管理员 | `system` / `oracle` | `system` / `${ORACLE_19C_SYS_PASSWORD}` | `system` / `${ORACLE_SYS_PASSWORD}` |
+| 管理员 | `system` / `oracle` | `system` / `${ORACLE_19C_SYS_PASSWORD}` | `system` / `${ORACLE_23AI_SYS_PASSWORD}` |
 
 ```
 jdbc:oracle:thin:@localhost:1522:XE          # 11g
@@ -129,7 +132,7 @@ docker compose -f docker-compose.23ai-none.yml up -d
 | 19c/23ai 启动失败且日志提示权限 | `oracle-prep` 服务应已自动修复属主;若使用了自定义数据目录,可手动 `sudo chown -R 54321:54321 <目录>` |
 | 日志出现 `DEV login OK` | 预置用户已通过监听器实测可登录;若为 `ERROR: DEV login failed`,按上面输出排查 |
 | 端口冲突 | 修改 `.env` 中 `ORACLE_11G_PORT` / `ORACLE_19C_PORT` / `ORACLE_23AI_PORT` |
-| 忘记密码 | 11g: `docker exec -it oracle-11g sqlplus / as sysdba`;19c: `docker exec -it oracle-19c-arm64 sqlplus / as sysdba`;23ai: `docker exec -it oracle-23ai sqlplus sys/<ORACLE_SYS_PASSWORD>@FREE as sysdba`,然后 `ALTER USER ... IDENTIFIED BY ...` |
+| 忘记密码 | 11g: `docker exec -it oracle-11g sqlplus / as sysdba`;19c: `docker exec -it oracle-19c-arm64 sqlplus / as sysdba`;23ai: `docker exec -it oracle-23ai sqlplus sys/<ORACLE_23AI_SYS_PASSWORD>@FREE as sysdba`,然后 `ALTER USER ... IDENTIFIED BY ...` |
 
 ## 最终保留单一文件
 

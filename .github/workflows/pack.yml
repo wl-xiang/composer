@@ -16,9 +16,11 @@ on:
         default: gitea
         options:
           - gitea
+          - mongodb
           - mysql
           - nginx
           - oracle
+          - postgres
           - rustfs
           - siyuan
 
