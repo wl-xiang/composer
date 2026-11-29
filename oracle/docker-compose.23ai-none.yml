@@ -1,6 +1,6 @@
 # Oracle Database 23ai Free 预置镜像部署(原生 amd64 + arm64)。
 # 预置:用户 dev/dev@1234、表空间 TS_DEV、临时表空间 TS_DEV_TMP、样例表 DEV.T_DEV_EXAMPLE(建在 FREEPDB1)。
-# 管理员 system/SYS 密码为 ORACLE_SYS_PASSWORD(仅首次建库时生效)。
+# 管理员 system/SYS 密码为 ORACLE_23AI_SYS_PASSWORD(仅首次建库时生效)。
 name: oracle-23ai
 
 services:
@@ -8,7 +8,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.23ai-none
-    image: ${ORACLE_23AI_IMAGE:-oracle-23ai-preset:1.0.0}
+    image: ${ORACLE_23AI_IMAGE:-oracle-23ai-dev}
     user: "0:0"
     entrypoint: ["/bin/bash", "-c"]
     command:
@@ -25,7 +25,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.23ai-none
-    image: ${ORACLE_23AI_IMAGE:-oracle-23ai-preset:1.0.0}
+    image: ${ORACLE_23AI_IMAGE:-oracle-23ai-dev}
     container_name: ${ORACLE_23AI_CONTAINER_NAME:-oracle-23ai}
     hostname: oracle23ai
     restart: unless-stopped
@@ -39,9 +39,13 @@ services:
       - "${ORACLE_23AI_PORT:-1521}:1521"
     environment:
       TZ: ${TZ:-Asia/Shanghai}
-      ORACLE_PASSWORD: ${ORACLE_SYS_PASSWORD:-SysOracle123}
+      ORACLE_PASSWORD: ${ORACLE_23AI_SYS_PASSWORD:-SysOracle123}
     volumes:
       - ${ORACLE_23AI_ORADATA_DIR:-./volumes/oradata}:/opt/oracle/oradata
+      # 时区文件只读挂载(系统文件,不属于数据卷);
+      # macOS/Windows 宿主机没有 /etc/timezone 时,请注释掉下面两行。
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh"]
       interval: 30s

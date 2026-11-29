@@ -1,0 +1,46 @@
+# PostgreSQL 19 预置镜像部署
+#
+# 预置账号(首次初始化时写入,详见 README.md):
+#   系统管理员:postgres / ${POSTGRES_PASSWORD:-root@1234}(超级用户)
+#   业务用户:  dev      / dev@1234(仅对 devdb 拥有权限)
+# 预置数据库:devdb;样例表:devdb.t_dev_example(含 1 条样例记录)
+#
+# 使用前请复制 .env.example 为 .env 并按需修改(尤其是 postgres 密码)。
+name: postgres
+
+services:
+  postgres:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${POSTGRES_IMAGE:-postgres-dev}
+    container_name: ${POSTGRES_CONTAINER_NAME:-postgres}
+    restart: unless-stopped
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      # 系统管理员(超级用户)
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-root@1234}
+      POSTGRES_DB: postgres
+    volumes:
+      # 本地目录映射,统一放在服务目录的 ./volumes/ 下。
+      # 注意:PostgreSQL 18+ 官方镜像的 PGDATA 为 /var/lib/postgresql/19/docker,
+      # 因此挂载到 /var/lib/postgresql(而不是旧版的 /var/lib/postgresql/data)。
+      - ${POSTGRES_DATA_DIR:-./volumes/data}:/var/lib/postgresql
+      # 时区文件只读挂载(系统文件,不属于数据卷);
+      # macOS/Windows 宿主机没有 /etc/timezone 时,请注释掉下面两行。
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d devdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"

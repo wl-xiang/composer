@@ -8,7 +8,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.19c-arm64
-    image: ${ORACLE_19C_IMAGE:-oracle-19c-arm64-preset:1.0.0}
+    image: ${ORACLE_19C_IMAGE:-oracle-19c-arm64-dev}
     user: "0:0"
     entrypoint: ["/bin/bash", "-c"]
     command:
@@ -25,7 +25,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.19c-arm64
-    image: ${ORACLE_19C_IMAGE:-oracle-19c-arm64-preset:1.0.0}
+    image: ${ORACLE_19C_IMAGE:-oracle-19c-arm64-dev}
     container_name: ${ORACLE_19C_CONTAINER_NAME:-oracle-19c-arm64}
     hostname: oracle19c
     restart: unless-stopped
@@ -42,6 +42,10 @@ services:
       ORACLE_PWD: ${ORACLE_19C_SYS_PASSWORD:-SysOracle123}
     volumes:
       - ${ORACLE_19C_ORADATA_DIR:-./volumes/oradata}:/opt/oracle/oradata
+      # 时区文件只读挂载(系统文件,不属于数据卷);
+      # macOS/Windows 宿主机没有 /etc/timezone 时,请注释掉下面两行。
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
     healthcheck:
       test:
         - CMD-SHELL
