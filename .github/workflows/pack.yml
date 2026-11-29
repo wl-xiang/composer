@@ -16,6 +16,7 @@ on:
         default: gitea
         options:
           - gitea
+          - mysql
           - oracle
           - rustfs
           - siyuan
