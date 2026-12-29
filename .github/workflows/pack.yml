@@ -24,6 +24,7 @@ on:
           - redis
           - rustfs
           - siyuan
+          - xxljob-admin
 
 permissions:
   contents: read
