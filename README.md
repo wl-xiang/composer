@@ -20,6 +20,7 @@
 | NGINX 1.30 | [`nginx/`](nginx/) | `nginx` | `80` | 无(静态站点) | 预置默认站点、`/healthz` 与样例首页;配置/站点均宿主机映射 |
 | RustFS 对象存储 | [`rustfs/`](rustfs/) | `rustfs` | `9000`(S3 API)/`9001`(Console) | `rustfsadmin` / `rustfsadmin`(务必修改) | [RustFS 官方仓库](https://github.com/rustfs/rustfs) |
 | SiYuan 思源笔记 | [`siyuan/`](siyuan/) | `siyuan` | `6806`(Web) | 无默认账号,登录使用访问授权码(`.env` 中设置) | [SiYuan 官方仓库](https://github.com/siyuan-note/siyuan) |
+| XXL-JOB Admin 任务调度中心 | [`xxljob-admin/`](xxljob-admin/) | `xxljob-admin` | `8080`(Web)/`3306`(MySQL) | `admin` / `123456`(请登录后修改) | 固定 GA 稳定版 `3.5.0`,另提供 `docker-compose.latest.yml` 跟进最新版 |
 
 每个服务的完整使用说明(启动、连接、初始化、备份、常见问题)请查看其目录下的 `README.md`。
 
@@ -97,12 +98,21 @@
 │       ├── rustfs2/             # → 容器 /data/rustfs2
 │       ├── rustfs3/             # → 容器 /data/rustfs3
 │       └── logs/                # → 容器 /app/logs
-└── siyuan/                      # 服务:思源笔记(SiYuan)
+├── siyuan/                      # 服务:思源笔记(SiYuan)
+│   ├── README.md
+│   ├── docker-compose.yml
+│   ├── .env.example
+│   └── volumes/                 # 运行时数据(自动生成,不入库)
+│       └── workspace/           # → 容器 /siyuan/workspace
+└── xxljob-admin/                # 服务:XXL-JOB Admin 任务调度中心(3.5.0 固定版 + latest 版)
     ├── README.md
-    ├── docker-compose.yml
+    ├── docker-compose.yml            # Admin 镜像固定 3.5.0(GA 稳定版)
+    ├── docker-compose.latest.yml     # Admin 镜像为 latest
+    ├── init/
+    │   └── tables_xxl_job.sql        # 官方建表脚本(首次初始化时自动执行)
     ├── .env.example
     └── volumes/                 # 运行时数据(自动生成,不入库)
-        └── workspace/           # → 容器 /siyuan/workspace
+        └── mysql/               # → conf/logs/data 三个子目录
 ```
 
 ## 通用约定
